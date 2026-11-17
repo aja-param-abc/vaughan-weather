@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vaughan — weather</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{background:linear-gradient(135deg,#3f8fd8,#7cc4f2);color:#ffffff;font-family:"Space Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.w{display:grid;grid-template-columns:1.1fr 1fr;width:100vw;height:100vh}
+.cur{padding:6vmin;border-right:1px solid rgba(255,255,255,.28);display:flex;flex-direction:column;justify-content:center}
+.mono{font-family:"IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.22em}
+.top{display:flex;justify-content:space-between;font-size:2.2vmin;color:rgba(255,255,255,.78)}
+.cond{color:#0b2a4a}
+.tw{display:flex;align-items:flex-end;gap:2vmin;margin-top:4vmin}
+.temp{font-size:26vmin;font-weight:600;line-height:.85;letter-spacing:-.04em}
+.unit{font-family:"IBM Plex Mono",monospace;font-size:7vmin;color:#ffd166;margin-bottom:2.5vmin}
+.feels{margin-top:3vmin;font-size:3.6vmin;color:rgba(255,255,255,.78)}
+.stats{display:flex;gap:4vmin;margin-top:4vmin;font-size:2.2vmin;color:rgba(255,255,255,.78);letter-spacing:.1em}
+.stats b{color:#ffffff;font-weight:500}
+.fc{padding:6vmin;display:flex;flex-direction:column;justify-content:center}
+.fc h3{font-size:2.2vmin;color:rgba(255,255,255,.78);font-weight:400;margin-bottom:3vmin}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2.4vmin}
+.c{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:1.6vmin;padding:3vmin 2vmin;text-align:center}
+.c .h{font-size:2.2vmin;color:rgba(255,255,255,.78);letter-spacing:.1em}
+.c .v{font-size:7vmin;font-weight:500;margin:1.4vmin 0}
+.c .v small{font-size:4vmin;color:rgba(255,255,255,.78);margin-left:1vmin}
+.c .d{font-size:1.9vmin;color:#0b2a4a;letter-spacing:.1em}
+.err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:3vmin;color:rgba(255,255,255,.78)}
+@keyframes r{from{opacity:0;transform:translateY(1.5vmin)}to{opacity:1;transform:none}}
+.in{animation:r .6s cubic-bezier(.2,.7,.2,1) both}
+.d-hero .w{grid-template-columns:1fr;grid-template-rows:1fr auto}
+.d-hero .cur{border:0;align-items:center;text-align:center}
+.d-hero .top{gap:4vmin;justify-content:center}.d-hero .tw,.d-hero .stats{justify-content:center}
+.d-hero .fc{padding:0 6vmin 6vmin}.d-hero .fc h3{display:none}.d-hero .grid{grid-template-columns:repeat(4,1fr)}
+.d-strip .w{grid-template-columns:auto 1fr;align-items:center}.d-strip .cur{padding:3vmin 5vmin}
+.d-strip .temp{font-size:18vmin}.d-strip .grid{grid-template-columns:repeat(4,1fr)}
+.d-card .w{width:calc(100vw - 16vmin);height:calc(100vh - 16vmin);margin:8vmin;border-radius:3vmin;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);box-shadow:0 4vmin 10vmin rgba(0,0,0,.35);overflow:hidden}
+.d-card .temp{font-size:20vmin}
+.d-minimal .w{grid-template-columns:1fr}.d-minimal .fc{display:none}.d-minimal .cur{border:0;align-items:center;text-align:center}
+.d-minimal .top{gap:4vmin;justify-content:center}.d-minimal .tw{justify-content:center}.d-minimal .temp{font-size:42vmin}.d-minimal .stats{justify-content:center}
+.d-column .grid{grid-template-columns:1fr;gap:1.6vmin}.d-column .c{display:grid;grid-template-columns:1fr auto 1.4fr;align-items:center;text-align:left;padding:2vmin 3vmin}
+.d-column .c .v{font-size:5vmin;margin:0 3vmin}.d-column .c .d{text-align:right}
+body.d-ticker{background:transparent}
+.d-ticker .w{position:fixed;left:0;bottom:0;height:24vh;background:linear-gradient(135deg,#3f8fd8,#7cc4f2);grid-template-columns:auto 1fr;grid-template-rows:1fr;align-items:center;border-top:1px solid rgba(255,255,255,.28)}
+.d-ticker .cur{padding:2vmin 5vmin;border-bottom:0;border-right:1px solid rgba(255,255,255,.28)}.d-ticker .temp{font-size:13vmin}.d-ticker .unit{font-size:4vmin;margin-bottom:1vmin}
+.d-ticker .tw{margin-top:1vmin}.d-ticker .feels,.d-ticker .stats,.d-ticker .fc h3{display:none}.d-ticker .fc{padding:2vmin 4vmin}
+.d-ticker .grid{grid-template-columns:repeat(4,1fr)}.d-ticker .c{padding:1.4vmin}.d-ticker .c .v{font-size:4.5vmin;margin:.6vmin 0}
+.d-poster .w{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}.d-poster .cur{border:0;padding:6vmin 8vmin 0;justify-content:flex-start}
+.d-poster .top{font-size:3.2vmin;color:#ffd166}.d-poster .temp{font-size:48vmin;letter-spacing:-.06em}.d-poster .unit{font-size:10vmin}
+.d-poster .fc{padding:0 8vmin 6vmin;justify-content:flex-end}.d-poster .grid{grid-template-columns:repeat(4,1fr)}.d-poster .c{background:none;border:0;border-top:2px solid #ffd166;border-radius:0;text-align:left;padding:2vmin 0}
+.ic{display:none}.ic svg{width:100%;height:100%;overflow:hidden}.ic.big{margin-top:2vmin}
+.sun-r{transform-origin:32px 32px;animation:spin 18s linear infinite}.cl{animation:fl 6s ease-in-out infinite}
+.dr{animation:dp 1.2s linear infinite}.dr:nth-child(2){animation-delay:.4s}.dr:nth-child(3){animation-delay:.8s}
+.fl{animation:fs 1.6s ease-in-out infinite alternate}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes fl{50%{transform:translateX(1.5px)}}
+@keyframes dp{0%{opacity:0;transform:translateY(-3px)}40%{opacity:1}100%{opacity:0;transform:translateY(6px)}}@keyframes fs{to{opacity:.35}}
+.d-icons .w{grid-template-columns:1fr;grid-template-rows:1fr auto}
+.d-icons .cur{border:0;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto auto;column-gap:5vmin;align-content:center;padding:6vmin 8vmin}
+.d-icons .top{grid-column:1/-1;margin-bottom:2vmin}.d-icons .ic.big{display:block;grid-row:2/5;width:34vmin;height:34vmin}
+.d-icons .tw{margin-top:0}.d-icons .fc{padding:0 8vmin 6vmin}.d-icons .fc h3{display:none}.d-icons .grid{grid-template-columns:repeat(4,1fr)}
+.d-icons .c .ic{display:block;width:9vmin;height:9vmin;margin:1vmin auto 0}.d-icons .c .v{margin:1vmin 0}
+.d-tiles .w{grid-template-columns:1.2fr 1fr;gap:3vmin;padding:4vmin;width:100vw}
+.d-tiles .cur{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:3vmin;align-items:center;text-align:center}
+.d-tiles .top{width:100%}.d-tiles .ic.big{display:block;width:30vmin;height:30vmin;margin:2vmin auto 0}.d-tiles .tw{justify-content:center;margin-top:1vmin}.d-tiles .temp{font-size:20vmin}.d-tiles .stats{justify-content:center}.d-tiles .feels{display:none}
+.d-tiles .fc{padding:0}.d-tiles .fc h3{display:none}.d-tiles .grid{height:100%;gap:3vmin}.d-tiles .c{border-radius:3vmin;display:flex;flex-direction:column;justify-content:center}.d-tiles .c .ic{display:block;width:13vmin;height:13vmin;margin:1vmin auto}
+.d-glance .w{grid-template-columns:1fr;grid-template-rows:1fr auto}.d-glance .cur{border:0;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:4vmin}
+.d-glance .top{grid-column:1/-1;justify-content:center;gap:4vmin}.d-glance .ic.big{display:block;width:26vmin;height:26vmin;grid-row:2/4}.d-glance .tw{margin:0}.d-glance .cond{font-size:3.4vmin!important}.d-glance .feels,.d-glance .stats{grid-column:1/-1;justify-content:center;text-align:center}
+.d-glance .fc{padding:0 8vmin 6vmin}.d-glance .fc h3{display:none}.d-glance .grid{grid-template-columns:repeat(4,1fr)}.d-glance .c{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:2vmin;text-align:left;align-items:center}
+.d-glance .c .ic{display:block;width:10vmin;height:10vmin;grid-row:1/4}
+.emo{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:var(--s,10vmin);line-height:1}.ic.big .emo{--s:26vmin}.c .emo{--s:8vmin}
+@media (orientation:portrait){.w{grid-template-columns:1fr;grid-template-rows:auto 1fr}.cur{border-right:0;border-bottom:1px solid rgba(255,255,255,.28)}
+body.d-strip .w{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center}body.d-strip .grid{grid-template-columns:repeat(2,1fr)}
+body.d-ticker .w{height:auto;grid-template-columns:1fr;grid-template-rows:auto auto}body.d-ticker .cur{border-right:0;border-bottom:1px solid rgba(255,255,255,.28)}body.d-ticker .grid{grid-template-columns:repeat(2,1fr)}
+body.d-icons .cur{grid-template-columns:1fr;justify-items:center;text-align:center}body.d-icons .ic.big{grid-row:auto;width:40vmin;height:40vmin}body.d-icons .tw,body.d-icons .stats{justify-content:center}body.d-icons .grid{grid-template-columns:repeat(2,1fr)}
+body.d-tiles .w{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+body.d-glance .cur{grid-template-columns:1fr;justify-items:center;text-align:center}body.d-glance .ic.big{grid-row:auto;width:40vmin;height:40vmin}body.d-glance .tw{justify-content:center}body.d-glance .grid{grid-template-columns:repeat(2,1fr)}
+body.d-poster .grid{grid-template-columns:repeat(2,1fr)}}
+.d-ticker .top,.d-icons .top{gap:3vmin}.d-poster .temp{font-size:40vmin}.d-poster .stats{margin-bottom:2vmin}
+</style>
+</head>
+<body class="d-glance">
+<div class="w" id="w">
+  <div class="cur">
+    <div class="top mono"><span id="city">Vaughan</span><span id="clock"></span></div>
+    <div class="ic big" id="ic"></div>
+    <div class="tw"><span class="temp in" id="t">--</span><span class="unit">°C</span></div>
+    <div class="mono cond" id="cond" style="font-size:2.4vmin;margin-top:2vmin"></div>
+    <div class="feels" id="feels"></div>
+    <div class="stats mono" id="stats"></div>
+  </div>
+  <div class="fc"><h3 class="mono" id="fch"></h3><div class="grid" id="fc"></div></div>
+</div>
+<div class="err mono" id="err"></div>
+<script>
+(function(){
+var C={"name":"Vaughan","country":"Canada","lat":43.8361,"lon":-79.49827,"units":"c","theme":"day","layout":"days","lang":"en","design":"glance","icons":"anim"};
+var L={"en": {"feels": "Feels like", "hum": "Humidity", "wind": "Wind", "press": "Pressure", "kmh": "km/h", "hours": "Next hours", "days": "Next days", "err": "Weather service unavailable", "mph": "mph"}, "es": {"feels": "Sensación", "hum": "Humedad", "wind": "Viento", "press": "Presión", "kmh": "km/h", "hours": "Próximas horas", "days": "Próximos días", "err": "Servicio meteorológico no disponible", "mph": "mph"}, "pt": {"feels": "Sensação", "hum": "Umidade", "wind": "Vento", "press": "Pressão", "kmh": "km/h", "hours": "Próximas horas", "days": "Próximos dias", "err": "Serviço de meteorologia indisponível", "mph": "mph"}, "nl": {"feels": "Voelt als", "hum": "Vochtigheid", "wind": "Wind", "press": "Luchtdruk", "kmh": "km/u", "hours": "Komende uren", "days": "Komende dagen", "err": "Weerdienst niet beschikbaar", "mph": "mph"}, "zh": {"feels": "体感", "hum": "湿度", "wind": "风速", "press": "气压", "kmh": "公里/时", "hours": "未来几小时", "days": "未来几天", "err": "天气服务不可用", "mph": "mph"}, "ro": {"feels": "Resimțit", "hum": "Umiditate", "wind": "Vânt", "press": "Presiune", "kmh": "km/h", "hours": "Orele următoare", "days": "Zilele următoare", "err": "Serviciul meteo indisponibil", "mph": "mph"}}[C.lang];
+var W={"en": {"0": "Clear", "1": "Mostly clear", "2": "Partly cloudy", "3": "Overcast", "45": "Fog", "48": "Rime fog", "51": "Drizzle", "53": "Drizzle", "55": "Heavy drizzle", "56": "Freezing drizzle", "57": "Freezing drizzle", "61": "Light rain", "63": "Rain", "65": "Heavy rain", "66": "Freezing rain", "67": "Freezing rain", "71": "Light snow", "73": "Snow", "75": "Heavy snow", "77": "Snow grains", "80": "Showers", "81": "Showers", "82": "Heavy showers", "85": "Snow showers", "86": "Heavy snow", "95": "Thunderstorm", "96": "Hail storm", "99": "Hail storm"}, "es": {"0": "Despejado", "1": "Poco nuboso", "2": "Parcialmente nublado", "3": "Cubierto", "45": "Niebla", "48": "Niebla helada", "51": "Llovizna", "53": "Llovizna", "55": "Llovizna intensa", "56": "Llovizna helada", "57": "Llovizna helada", "61": "Lluvia ligera", "63": "Lluvia", "65": "Lluvia intensa", "66": "Lluvia helada", "67": "Lluvia helada", "71": "Nieve ligera", "73": "Nieve", "75": "Nieve intensa", "77": "Granos de nieve", "80": "Chubascos", "81": "Chubascos", "82": "Chubascos fuertes", "85": "Chubascos de nieve", "86": "Nevada intensa", "95": "Tormenta", "96": "Tormenta con granizo", "99": "Tormenta con granizo"}, "pt": {"0": "Céu limpo", "1": "Pouco nublado", "2": "Parcialmente nublado", "3": "Encoberto", "45": "Nevoeiro", "48": "Nevoeiro gelado", "51": "Chuvisco", "53": "Chuvisco", "55": "Chuvisco forte", "56": "Chuvisco gelado", "57": "Chuvisco gelado", "61": "Chuva fraca", "63": "Chuva", "65": "Chuva forte", "66": "Chuva gelada", "67": "Chuva gelada", "71": "Neve fraca", "73": "Neve", "75": "Neve forte", "77": "Grãos de neve", "80": "Aguaceiros", "81": "Aguaceiros", "82": "Aguaceiros fortes", "85": "Aguaceiros de neve", "86": "Neve forte", "95": "Trovoada", "96": "Trovoada com granizo", "99": "Trovoada com granizo"}, "nl": {"0": "Helder", "1": "Licht bewolkt", "2": "Half bewolkt", "3": "Bewolkt", "45": "Mist", "48": "Rijpmist", "51": "Motregen", "53": "Motregen", "55": "Zware motregen", "56": "IJzel", "57": "IJzel", "61": "Lichte regen", "63": "Regen", "65": "Zware regen", "66": "IJzelregen", "67": "IJzelregen", "71": "Lichte sneeuw", "73": "Sneeuw", "75": "Zware sneeuw", "77": "Korrelsneeuw", "80": "Buien", "81": "Buien", "82": "Zware buien", "85": "Sneeuwbuien", "86": "Zware sneeuw", "95": "Onweer", "96": "Onweer met hagel", "99": "Onweer met hagel"}, "zh": {"0": "晴", "1": "大部晴朗", "2": "局部多云", "3": "阴", "45": "雾", "48": "冻雾", "51": "毛毛雨", "53": "毛毛雨", "55": "大毛毛雨", "56": "冻毛毛雨", "57": "冻毛毛雨", "61": "小雨", "63": "雨", "65": "大雨", "66": "冻雨", "67": "冻雨", "71": "小雪", "73": "雪", "75": "大雪", "77": "米雪", "80": "阵雨", "81": "阵雨", "82": "强阵雨", "85": "阵雪", "86": "大阵雪", "95": "雷暴", "96": "雷暴伴冰雹", "99": "雷暴伴冰雹"}, "ro": {"0": "Senin", "1": "Predominant senin", "2": "Parțial noros", "3": "Înnorat", "45": "Ceață", "48": "Ceață cu chiciură", "51": "Burniță", "53": "Burniță", "55": "Burniță puternică", "56": "Burniță înghețată", "57": "Burniță înghețată", "61": "Ploaie slabă", "63": "Ploaie", "65": "Ploaie puternică", "66": "Ploaie înghețată", "67": "Ploaie înghețată", "71": "Ninsoare slabă", "73": "Ninsoare", "75": "Ninsoare puternică", "77": "Grăunțe de zăpadă", "80": "Averse", "81": "Averse", "82": "Averse puternice", "85": "Averse de ninsoare", "86": "Ninsoare puternică", "95": "Furtună", "96": "Furtună cu grindină", "99": "Furtună cu grindină"}}[C.lang];
+var tz="UTC",$=function(i){return document.getElementById(i)};
+function r(n){return Math.round(n)}
+function clock(){try{$("clock").textContent=new Intl.DateTimeFormat(C.lang,{hour:"2-digit",minute:"2-digit",timeZone:tz}).format(new Date())}catch(e){}}
+function ic(n){if(C.icons==="emoji"){var e=n===0?"☀️":n<=2?"🌤️":n===3?"☁️":n<50?"🌫️":(n<70||(n>=80&&n<=82))?"🌧️":n<90?"🌨️":"⛈️";return '<div class="emo">'+e+'</div>'}var LN=C.icons==="line";var A="#ffd166",B="#0b2a4a",F="#ffffff";
+var sun='<g class="sun-r" stroke="'+A+'" stroke-width="3" stroke-linecap="round"><path d="M32 6v6M32 52v6M6 32h6M52 32h6M13.6 13.6l4.2 4.2M46.2 46.2l4.2 4.2M13.6 50.4l4.2-4.2M46.2 17.8l4.2-4.2"/></g><circle cx="32" cy="32" r="11" fill="'+A+'"/>';
+var cl=function(x,y,o){return '<path class="cl" transform="translate('+x+' '+y+')" d="M18 44h28a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11 11 0 0 0 18 44z" fill="'+F+'" fill-opacity="'+(o||.92)+'"/>'};
+var sm='<g transform="translate(0 0) scale(.62)">'+sun+'</g>';
+var drops=function(c,snow){var s="";[22,32,42].forEach(function(x){s+=snow?'<circle class="dr" cx="'+x+'" cy="52" r="2.6" fill="'+c+'"/>':'<path class="dr" d="M'+x+' 48l-3 8" stroke="'+c+'" stroke-width="3" stroke-linecap="round"/>'});return '<g>'+s+'</g>'};
+var g;
+if(n===0)g=sun;else if(n<=2)g=sm+cl(4,2);else if(n===3)g=cl(-6,-6,.5)+cl(2,0);
+else if(n<50)g=cl(0,-8)+'<g stroke="'+F+'" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"><path d="M14 46h36M18 54h28"/></g>';
+else if(n<70||(n>=80&&n<=82))g=cl(0,-8)+drops(B);else if(n<90)g=cl(0,-8)+drops(F,1);
+else g=cl(0,-8)+'<path class="fl" d="M34 38l-8 12h8l-4 10 12-14h-8l4-8z" fill="'+A+'"/>'+drops(B);
+if(LN)g=g.replace(/fill="([^"]+)"( fill-opacity="[^"]+")?/g,'fill="none" stroke="$1" stroke-width="2.5" stroke-linejoin="round"');return '<svg viewBox="0 0 64 64">'+g+'</svg>'}
+function load(){
+var u="https://api.open-meteo.com/v1/forecast?latitude="+C.lat+"&longitude="+C.lon+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,pressure_msl&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=6"+(C.units==="f"?"&temperature_unit=fahrenheit&wind_speed_unit=mph":"");
+var K="wx:"+u;try{var cd=JSON.parse(localStorage.getItem(K)||"null");if(cd)show(cd)}catch(e){}
+fetch(u).then(function(x){return x.json()}).then(function(d){try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}show(d)}).catch(function(){if($("t").textContent==="--"){$("err").textContent=L.err;$("err").style.display="flex"}});
+}
+function show(d){
+tz=d.timezone||"UTC";clock();$("err").style.display="none";$("w").style.visibility="visible";
+var c=d.current;$("t").textContent=r(c.temperature_2m);$("cond").textContent=W[c.weather_code]||"";$("ic").innerHTML=ic(c.weather_code);
+$("feels").textContent=L.feels+" "+r(c.apparent_temperature)+"° · "+L.hum+" "+c.relative_humidity_2m+"%";
+$("stats").innerHTML="<span>"+L.wind+" <b>"+r(c.wind_speed_10m)+" "+(C.units==="f"?L.mph:L.kmh)+"</b></span><span>"+L.press+" <b>"+r(c.pressure_msl)+"</b></span>";
+var h="";
+if(C.layout==="hours"){$("fch").textContent=L.hours;var i=0;while(i<d.hourly.time.length&&d.hourly.time[i]<=c.time)i++;
+for(var k=i;k<i+4&&k<d.hourly.time.length;k++){h+='<div class="c in"><div class="h mono">'+d.hourly.time[k].slice(11,16)+'</div><div class="ic">'+ic(d.hourly.weather_code[k])+'</div><div class="v">'+r(d.hourly.temperature_2m[k])+'°</div><div class="d mono">'+(W[d.hourly.weather_code[k]]||"")+'</div></div>'}}
+else{$("fch").textContent=L.days;for(var j=1;j<5&&j<d.daily.time.length;j++){var dn=new Intl.DateTimeFormat(C.lang,{weekday:"short",day:"numeric",timeZone:"UTC"}).format(new Date(d.daily.time[j]+"T12:00:00Z"));
+h+='<div class="c in"><div class="h mono">'+dn+'</div><div class="ic">'+ic(d.daily.weather_code[j])+'</div><div class="v">'+r(d.daily.temperature_2m_max[j])+'°<small>'+r(d.daily.temperature_2m_min[j])+'°</small></div><div class="d mono">'+(W[d.daily.weather_code[j]]||"")+'</div></div>'}}
+$("fc").innerHTML=h;
+}
+load();setInterval(load,600000);setInterval(clock,15000);
+})();
+</script>
+</body>
+</html>
